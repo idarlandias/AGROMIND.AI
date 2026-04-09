@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgroMind AI – Dashboard Unificado</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0f172a;--card:#1e293b;--card2:#263148;--border:#334155;
+    --green:#22c55e;--blue:#3b82f6;--orange:#f59e0b;--red:#ef4444;
+    --purple:#a855f7;--cyan:#06b6d4;--yellow:#eab308;
+    --text:#e2e8f0;--muted:#94a3b8;--dim:#64748b;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+  /* HEADER */
+  header{background:linear-gradient(135deg,#0f2027,#1e3a5f);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.4)}
+  .logo{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:700;color:#fff;letter-spacing:-.5px}
+  .logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#16a34a);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .logo span{color:var(--green)}
+  .header-center{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
+  .header-center .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .header-right{display:flex;align-items:center;gap:16px}
+  .alert-btn{position:relative;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--text);font-size:1rem;transition:.2s}
+  .alert-btn:hover{background:var(--card2)}
+  .badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:.65rem;font-weight:700;border-radius:10px;padding:2px 6px}
+  .user-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:.82rem}
+  .avatar{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),#6366f1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem}
+
+  /* TAB NAV */
+  .tab-nav{display:flex;gap:0;background:var(--card);border-bottom:2px solid var(--border);padding:0 24px;position:sticky;top:60px;z-index:99}
+  .tab-btn{padding:14px 28px;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;transition:.25s;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+  .tab-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+  .tab-btn.active{color:var(--green);border-bottom-color:var(--green);background:rgba(34,197,94,.05)}
+  .tab-btn .tab-icon{font-size:1.1rem}
+  .tab-panel{display:none;animation:fadeIn .4s ease}
+  .tab-panel.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* MAIN */
+  main{padding:20px 24px;max-width:1600px;margin:0 auto}
+
+  /* KPI CARDS */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+  .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:.3s}
+  .kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .kpi-card.green::before{background:linear-gradient(90deg,var(--green),#86efac)}
+  .kpi-card.blue::before{background:linear-gradient(90deg,var(--blue),#93c5fd)}
+  .kpi-card.orange::before{background:linear-gradient(90deg,var(--orange),#fcd34d)}
+  .kpi-card.purple::before{background:linear-gradient(90deg,var(--purple),#d8b4fe)}
+  .kpi-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+  .kpi-value{font-size:2rem;font-weight:800;line-height:1;margin-bottom:6px;letter-spacing:-1px}
+  .kpi-card.green .kpi-value{color:var(--green)}
+  .kpi-card.blue .kpi-value{color:var(--blue)}
+  .kpi-card.orange .kpi-value{color:var(--orange)}
+  .kpi-card.purple .kpi-value{color:var(--purple)}
+  .kpi-sub{font-size:.78rem;color:var(--muted)}
+  .kpi-sub .up{color:var(--green)}
+  .kpi-sub .down{color:var(--red)}
+  .kpi-icon{position:absolute;right:16px;top:16px;font-size:2rem;opacity:.15}
+
+  /* SECTIONS */
+  .main-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:20px}
+  .section-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .section-title{font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section-title::before{content:'';width:3px;height:14px;background:var(--green);border-radius:2px}
+
+  /* MAP */
+  #farm-map{width:100%;border-radius:8px;overflow:hidden}
+  .map-legend{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted)}
+  .legend-dot{width:12px;height:12px;border-radius:3px}
+
+  /* ALERTS */
+  .alert-list{display:flex;flex-direction:column;gap:10px}
+  .alert-item{background:var(--card2);border-radius:10px;padding:14px;border-left:4px solid;transition:.2s;cursor:default}
+  .alert-item:hover{filter:brightness(1.1)}
+  .alert-item.critical{border-color:var(--red)}
+  .alert-item.warning{border-color:var(--orange)}
+  .alert-item.info{border-color:var(--blue)}
+  .alert-item.monitor{border-color:var(--purple)}
+  .alert-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .alert-badge{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+  .critical .alert-badge{background:rgba(239,68,68,.2);color:var(--red)}
+  .warning .alert-badge{background:rgba(245,158,11,.2);color:var(--orange)}
+  .info .alert-badge{background:rgba(59,130,246,.2);color:var(--blue)}
+  .monitor .alert-badge{background:rgba(168,85,247,.2);color:var(--purple)}
+  .alert-title{font-size:.85rem;font-weight:600;color:var(--text)}
+  .alert-meta{font-size:.75rem;color:var(--muted);margin-top:4px}
+  .alert-action{font-size:.75rem;color:var(--blue);margin-top:8px;cursor:pointer}
+  .ai-reco{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(168,85,247,.1));border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:14px;margin-top:12px}
+  .ai-reco-title{font-size:.75rem;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .ai-reco-text{font-size:.8rem;color:var(--muted);line-height:1.5}
+
+  /* CHARTS */
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  canvas{width:100%!important;border-radius:8px}
+
+  /* TABLE */
+  .table-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:12px 14px;font-size:.85rem;border-bottom:1px solid rgba(51,65,85,.5)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:600}
+  .s-op{background:rgba(34,197,94,.15);color:var(--green)}
+  .s-fly{background:rgba(59,130,246,.15);color:var(--blue)}
+  .s-mnt{background:rgba(245,158,11,.15);color:var(--orange)}
+  .s-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+  .drone-icon{font-size:1.1rem;margin-right:4px}
+  .battery{display:flex;align-items:center;gap:6px;font-size:.8rem}
+  .battery-bar{width:40px;height:8px;background:#1e293b;border-radius:4px;border:1px solid var(--border);overflow:hidden}
+  .battery-fill{height:100%;border-radius:4px}
+
+  /* ========== HARDWARE TAB STYLES ========== */
+  .hw-section{padding:20px 24px;max-width:1600px;margin:0 auto}
+  .hw-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);margin-bottom:16px;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .hw-title::before{content:'';width:3px;height:12px;background:var(--cyan);border-radius:2px}
+
+  .diagram-wrap{background:linear-gradient(135deg,#0d1b2e,#112240);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px;overflow:hidden}
+  svg.arch{width:100%;border-radius:10px}
+
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:24px}
+  .lg-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.8rem}
+  .legend-line{width:28px;height:3px;border-radius:2px;flex-shrink:0}
+  .legend-line.dashed{background:repeating-linear-gradient(90deg,currentColor 0,currentColor 6px,transparent 6px,transparent 10px)}
+
+  .specs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+  .spec-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden}
+  .spec-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .spec-card.edge::before{background:var(--orange)}
+  .spec-card.cloud::before{background:var(--blue)}
+  .spec-card.field::before{background:var(--green)}
+  .spec-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .spec-icon{font-size:1.2rem}
+  .spec-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(51,65,85,.3);font-size:.8rem;gap:8px}
+  .spec-row:last-child{border-bottom:none}
+  .spec-key{color:var(--muted);flex-shrink:0}
+  .spec-val{color:var(--text);font-weight:500;text-align:right}
+  .chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.68rem;font-weight:600;margin-left:4px}
+  .chip-g{background:rgba(34,197,94,.15);color:var(--green)}
+  .chip-b{background:rgba(59,130,246,.15);color:var(--blue)}
+  .chip-o{background:rgba(245,158,11,.15);color:var(--orange)}
+
+  .proto-table{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:24px;overflow:hidden}
+  .proto-table th{background:rgba(6,182,212,.08);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--cyan);padding:10px 16px;text-align:left;border-bottom:1px solid var(--border)}
+  .proto-table td{padding:10px 16px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.3)}
+  .proto-table tr:last-child td{border-bottom:none}
+  .proto-table tr:hover td{background:rgba(255,255,255,.02)}
+  .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+
+  /* FOOTER */
+  footer{text-align:center;padding:20px;color:var(--dim);font-size:.75rem;border-top:1px solid var(--border);margin-top:8px}
+  footer span{color:var(--green)}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.specs-grid{grid-template-columns:1fr}}
+  @media(max-width:600px){.kpi-grid{grid-template-columns:1fr}.header-center{display:none}.tab-btn{padding:10px 14px;font-size:.8rem}}
+</style>
+</head>
+<body>
+
+<!-- ACADEMIC HEADER -->
+<div style="background:#0a0f1a;border-bottom:2px solid var(--green);padding:8px 24px;display:flex;justify-content:space-between;align-items:center;font-size:.78rem">
+  <div style="color:var(--green);font-weight:700">Tecnologia da Informação em Projetos de IA</div>
+  <div style="color:var(--muted)">Aluno: <strong style="color:var(--text)">Idarlan Rogério Dias Magalhães</strong> &nbsp;|&nbsp; Instrutor: <strong style="color:var(--text)">Vinicius Guiara</strong></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    Agro<span>Mind</span> AI
+  </div>
+  <div class="header-center">
+    <div class="dot"></div>
+    Sistema operacional &nbsp;|&nbsp; 9 de abril de 2026, 09:47 &nbsp;|&nbsp; Safra 2025/26
+  </div>
+  <div class="header-right">
+    <button class="alert-btn">🔔 <span class="badge">3</span></button>
+    <div class="user-chip">
+      <div class="avatar">JS</div>
+      <div>
+        <div style="font-weight:600;color:var(--text)">João Silva</div>
+        <div style="color:var(--muted);font-size:.7rem">Fazenda São Pedro</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TAB NAVIGATION -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('dashboard')" id="tab-dashboard">
+    <span class="tab-icon">📊</span> Dashboard Operacional
+  </button>
+  <button class="tab-btn" onclick="switchTab('hardware')" id="tab-hardware">
+    <span class="tab-icon">🖥️</span> Arquitetura de Hardware & Rede
+  </button>
+  <button class="tab-btn" onclick="switchTab('specs')" id="tab-specs">
+    <span class="tab-icon">📋</span> Especificações & Protocolos
+  </button>
+</nav>
+
+<!-- ============================================================ -->
+<!-- TAB 1: DASHBOARD OPERACIONAL -->
+<!-- ============================================================ -->
+<div class="tab-panel active" id="panel-dashboard">
+<main>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-icon">🗺️</div>
+      <div class="kpi-label">Área Monitorada</div>
+      <div class="kpi-value">4.250</div>
+      <div class="kpi-sub">hectares &nbsp;·&nbsp; 18 talhões ativos</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-label">Produtividade Estimada</div>
+      <div class="kpi-value">58,3</div>
+      <div class="kpi-sub">sc/ha &nbsp; <span class="up">▲ +12%</span> vs safra anterior</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Alertas Ativos</div>
+      <div class="kpi-value">3</div>
+      <div class="kpi-sub">1 crítico · 1 atenção · 1 monitorar</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Economia Gerada</div>
+      <div class="kpi-value">R$284k</div>
+      <div class="kpi-sub">insumos otimizados · safra atual</div>
+    </div>
+  </div>
+
+  <!-- MAP + ALERTS -->
+  <div class="main-grid">
+    <div class="section-card">
+      <div class="section-title">Mapa de Monitoramento – Visão de Talhões</div>
+      <svg id="farm-map" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" style="background:linear-gradient(135deg,#0a1628,#0e2340);border-radius:10px">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(59,130,246,0.08)" stroke-width="1"/>
+          </pattern>
+          <filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="700" height="380" fill="url(#grid)"/>
+        <ellipse cx="600" cy="60" rx="120" ry="80" fill="rgba(59,130,246,0.03)"/>
+
+        <!-- Talhões -->
+        <polygon points="40,40 160,40 160,120 40,120" fill="rgba(34,197,94,0.35)" stroke="#22c55e" stroke-width="2"/>
+        <text x="100" y="85" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-01</text>
+        <text x="100" y="100" text-anchor="middle" fill="#86efac" font-size="9">210 ha ✓</text>
+
+        <polygon points="170,40 310,40 310,130 170,130" fill="rgba(34,197,94,0.35)" stroke="#22c55e" stroke-width="2"/>
+        <text x="240" y="90" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-02</text>
+        <text x="240" y="105" text-anchor="middle" fill="#86efac" font-size="9">280 ha ✓</text>
+
+        <polygon points="320,40 460,40 460,140 320,140" fill="rgba(245,158,11,0.35)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="390" y="92" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="600">T-03</text>
+        <text x="390" y="107" text-anchor="middle" fill="#fcd34d" font-size="9">260 ha ⚠</text>
+
+        <polygon points="470,40 640,40 640,130 470,130" fill="rgba(34,197,94,0.35)" stroke="#22c55e" stroke-width="2"/>
+        <text x="555" y="88" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-04</text>
+        <text x="555" y="103" text-anchor="middle" fill="#86efac" font-size="9">320 ha ✓</text>
+
+        <polygon points="40,130 150,130 150,230 40,230" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2"/>
+        <text x="95" y="185" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-05</text>
+        <text x="95" y="200" text-anchor="middle" fill="#86efac" font-size="9">190 ha ✓</text>
+
+        <polygon points="160,130 310,130 310,220 160,220" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2"/>
+        <text x="235" y="178" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-06</text>
+        <text x="235" y="193" text-anchor="middle" fill="#86efac" font-size="9">250 ha ✓</text>
+
+        <polygon points="320,150 470,150 470,250 320,250" fill="rgba(239,68,68,0.4)" stroke="#ef4444" stroke-width="2.5" filter="url(#glow)"/>
+        <text x="395" y="200" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">T-07</text>
+        <text x="395" y="215" text-anchor="middle" fill="#fca5a5" font-size="9">220 ha 🚨</text>
+
+        <polygon points="480,140 640,140 640,240 480,240" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2"/>
+        <text x="560" y="193" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-08</text>
+        <text x="560" y="208" text-anchor="middle" fill="#86efac" font-size="9">310 ha ✓</text>
+
+        <polygon points="40,240 180,240 180,320 40,320" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2"/>
+        <text x="110" y="283" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-09</text>
+        <text x="110" y="298" text-anchor="middle" fill="#86efac" font-size="9">240 ha ✓</text>
+
+        <polygon points="190,235 310,235 310,325 190,325" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="250" y="282" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="600">T-10</text>
+        <text x="250" y="297" text-anchor="middle" fill="#fcd34d" font-size="9">200 ha ⚠</text>
+
+        <polygon points="320,260 470,260 470,345 320,345" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2"/>
+        <text x="395" y="305" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">T-11</text>
+        <text x="395" y="320" text-anchor="middle" fill="#86efac" font-size="9">270 ha ✓</text>
+
+        <polygon points="480,250 640,250 640,345 480,345" fill="rgba(168,85,247,0.35)" stroke="#a855f7" stroke-width="2"/>
+        <text x="560" y="297" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="600">T-12</text>
+        <text x="560" y="312" text-anchor="middle" fill="#d8b4fe" font-size="9">230 ha 🔍</text>
+
+        <!-- Roads -->
+        <line x1="0" y1="125" x2="700" y2="125" stroke="rgba(100,116,139,0.4)" stroke-width="3" stroke-dasharray="8,4"/>
+        <line x1="0" y1="235" x2="700" y2="235" stroke="rgba(100,116,139,0.4)" stroke-width="3" stroke-dasharray="8,4"/>
+        <line x1="155" y1="0" x2="155" y2="380" stroke="rgba(100,116,139,0.3)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="315" y1="0" x2="315" y2="380" stroke="rgba(100,116,139,0.3)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="470" y1="0" x2="470" y2="380" stroke="rgba(100,116,139,0.3)" stroke-width="2" stroke-dasharray="6,4"/>
+
+        <!-- Drones -->
+        <circle cx="240" cy="50" r="6" fill="#3b82f6" opacity="0.9" filter="url(#glow)">
+          <animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <text x="240" y="30" text-anchor="middle" fill="#93c5fd" font-size="9">🚁 Drone-01</text>
+
+        <circle cx="390" cy="200" r="6" fill="#3b82f6" opacity="0.9" filter="url(#glow)">
+          <animate attributeName="r" values="6;9;6" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+        <text x="390" y="175" text-anchor="middle" fill="#93c5fd" font-size="9">🚁 Drone-02</text>
+
+        <line x1="590" y1="10" x2="390" y2="200" stroke="rgba(59,130,246,0.2)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="620" y="20" fill="rgba(147,197,253,0.7)" font-size="9">🛰 SAT</text>
+
+        <!-- Compass -->
+        <g transform="translate(660,355)">
+          <circle r="16" fill="rgba(15,23,42,0.8)" stroke="var(--border)" stroke-width="1"/>
+          <text text-anchor="middle" y="-5" fill="#e2e8f0" font-size="8" font-weight="700">N</text>
+          <text text-anchor="middle" y="13" fill="#64748b" font-size="7">S</text>
+          <text x="-11" y="4" fill="#64748b" font-size="7">W</text>
+          <text x="6" y="4" fill="#64748b" font-size="7">E</text>
+          <polygon points="0,-10 3,0 0,2 -3,0" fill="#ef4444"/>
+          <polygon points="0,10 3,0 0,-2 -3,0" fill="#64748b"/>
+        </g>
+      </svg>
+
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(34,197,94,.6);border:1px solid #22c55e"></div> Saudável (12 talhões)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(245,158,11,.6);border:1px solid #f59e0b"></div> Atenção (2 talhões)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,.6);border:1px solid #ef4444"></div> Crítico (1 talhão)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(168,85,247,.6);border:1px solid #a855f7"></div> Monitorar (1 talhão)</div>
+        <div class="legend-item">🚁 Drone ativo</div>
+        <div class="legend-item">🛰 Satélite</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">Alertas e Recomendações</div>
+      <div class="alert-list">
+        <div class="alert-item critical">
+          <div class="alert-header">
+            <span class="alert-badge">🚨 Crítico</span>
+            <span style="margin-left:auto;font-size:.72rem;color:var(--dim)">há 2h</span>
+          </div>
+          <div class="alert-title">Ferrugem asiática detectada — Talhão 7</div>
+          <div class="alert-meta">Confiança do modelo: <strong>94.3%</strong> · Área afetada: ~18 ha · Risco de propagação: alto</div>
+          <div class="alert-action">→ Ver plano de ação IA</div>
+        </div>
+
+        <div class="alert-item warning">
+          <div class="alert-header">
+            <span class="alert-badge">⚠️ Atenção</span>
+            <span style="margin-left:auto;font-size:.72rem;color:var(--dim)">há 6h</span>
+          </div>
+          <div class="alert-title">Déficit hídrico — Talhão 3 e 10</div>
+          <div class="alert-meta">NDVI: 0.42 (abaixo de 0.55) · Umidade solo: 22% · Recomenda irrigação</div>
+          <div class="alert-action">→ Acionar sistema de irrigação</div>
+        </div>
+
+        <div class="alert-item monitor">
+          <div class="alert-header">
+            <span class="alert-badge">🔍 Monitorar</span>
+            <span style="margin-left:auto;font-size:.72rem;color:var(--dim)">há 18h</span>
+          </div>
+          <div class="alert-title">Indício de lagarta-do-cartucho — Talhão 12</div>
+          <div class="alert-meta">Confiança: 71.2% · Área: ~5 ha · Acompanhar evolução</div>
+          <div class="alert-action">→ Agendar missão de drone</div>
+        </div>
+
+        <div class="alert-item info">
+          <div class="alert-header">
+            <span class="alert-badge">ℹ️ Info</span>
+            <span style="margin-left:auto;font-size:.72rem;color:var(--dim)">hoje</span>
+          </div>
+          <div class="alert-title">Relatório semanal disponível</div>
+          <div class="alert-meta">Análise completa de NDVI + previsão de produtividade atualizada</div>
+          <div class="alert-action">→ Baixar relatório PDF</div>
+        </div>
+      </div>
+
+      <div class="ai-reco">
+        <div class="ai-reco-title">🤖 Recomendação AgroMind AI</div>
+        <div class="ai-reco-text">
+          Aplicar fungicida sistêmico no Talhão 7 nas próximas <strong>48h</strong>. Janela climática favorável prevista para amanhã (8–11h). Economia estimada com ação preventiva vs. perda de produção: <strong style="color:var(--green)">R$ 64.000</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <div class="section-card">
+      <div class="section-title">Produtividade por Talhão (sc/ha)</div>
+      <canvas id="bar-chart" height="220"></canvas>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Índice NDVI – Últimos 6 Meses</div>
+      <canvas id="line-chart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- DRONE TABLE -->
+  <div class="table-card">
+    <div class="section-title">Status da Frota de Drones</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Equipamento</th>
+          <th>Status</th>
+          <th>Bateria</th>
+          <th>Última Missão</th>
+          <th>Área Coberta</th>
+          <th>Próxima Missão</th>
+          <th>Piloto Automático</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="drone-icon">🚁</span><strong>Drone-01</strong> · DJI Agras T40</td>
+          <td><span class="status-badge s-op"><span class="s-dot"></span> Operacional</span></td>
+          <td><div class="battery"><div class="battery-bar"><div class="battery-fill" style="width:87%;background:var(--green)"></div></div>87%</div></td>
+          <td>07/04 – Talhão 3, 4<br><small style="color:var(--muted)">Mapeamento NDVI</small></td>
+          <td>480 ha</td>
+          <td>08/04 – 08:00<br><small style="color:var(--muted)">Talhão 7 (emergência)</small></td>
+          <td><span style="color:var(--green);font-size:.8rem">✓ Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="drone-icon">🚁</span><strong>Drone-02</strong> · DJI Agras T40</td>
+          <td><span class="status-badge s-fly"><span class="s-dot"></span> Em Voo</span></td>
+          <td><div class="battery"><div class="battery-bar"><div class="battery-fill" style="width:54%;background:var(--blue)"></div></div>54%</div></td>
+          <td>08/04 – Talhão 7<br><small style="color:var(--muted)">Inspeção ferrugem</small></td>
+          <td>220 ha</td>
+          <td>08/04 – 14:00<br><small style="color:var(--muted)">Talhão 12</small></td>
+          <td><span style="color:var(--green);font-size:.8rem">✓ Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="drone-icon">🚁</span><strong>Drone-03</strong> · Embrapa SAR-2</td>
+          <td><span class="status-badge s-mnt"><span class="s-dot"></span> Manutenção</span></td>
+          <td><div class="battery"><div class="battery-bar"><div class="battery-fill" style="width:12%;background:var(--red)"></div></div>12%</div></td>
+          <td>06/04 – Talhão 1, 2<br><small style="color:var(--muted)">Aplicação defensivo</small></td>
+          <td>390 ha</td>
+          <td>09/04 – 07:30<br><small style="color:var(--muted)">Talhão 8, 9</small></td>
+          <td><span style="color:var(--orange);font-size:.8rem">⚠ Calibração</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: ARQUITETURA DE HARDWARE -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-hardware">
+<div class="hw-section">
+
+  <div class="diagram-wrap">
+    <div class="hw-title">Arquitetura Completa – Infraestrutura e Conectividade</div>
+
+    <svg class="arch" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e3a5f" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#0d1b2e" stop-opacity=".9"/>
+        </linearGradient>
+        <linearGradient id="gEdge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2d1b00" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#1a0f00" stop-opacity=".9"/>
+        </linearGradient>
+        <linearGradient id="gField" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#052e16" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#021007" stop-opacity=".9"/>
+        </linearGradient>
+        <filter id="glow-blue"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow-green2"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow-orange"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="arr-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6"/></marker>
+        <marker id="arr-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#22c55e"/></marker>
+        <marker id="arr-orange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/></marker>
+        <marker id="arr-cyan" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#06b6d4"/></marker>
+        <marker id="arr-purple" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#a855f7"/></marker>
+        <pattern id="bg-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(59,130,246,0.04)" stroke-width="1"/>
+        </pattern>
+      </defs>
+
+      <rect width="1200" height="720" fill="url(#bg-grid)"/>
+
+      <!-- LAYER ZONES -->
+      <rect x="10" y="540" width="1180" height="168" rx="10" fill="url(#gField)" stroke="#22c55e" stroke-width="1" stroke-opacity=".3"/>
+      <text x="30" y="558" fill="#22c55e" font-size="10" font-weight="700" font-family="Segoe UI" opacity=".8">CAMADA DE CAMPO (Field Layer) · Fazenda São Pedro – 4.250 ha</text>
+
+      <rect x="10" y="310" width="1180" height="218" rx="10" fill="url(#gEdge)" stroke="#f59e0b" stroke-width="1" stroke-opacity=".3"/>
+      <text x="30" y="328" fill="#f59e0b" font-size="10" font-weight="700" font-family="Segoe UI" opacity=".8">CAMADA DE BORDA (Edge Layer) · Processamento local e gateway de comunicação</text>
+
+      <rect x="10" y="10" width="1180" height="288" rx="10" fill="url(#gCloud)" stroke="#3b82f6" stroke-width="1" stroke-opacity=".4"/>
+      <text x="30" y="28" fill="#3b82f6" font-size="10" font-weight="700" font-family="Segoe UI" opacity=".8">CAMADA DE NUVEM (Cloud Layer) · AWS São Paulo (sa-east-1)</text>
+
+      <!-- CLOUD NODES -->
+      <g transform="translate(78,45)">
+        <rect x="-38" y="-5" width="76" height="66" rx="8" fill="#0d1b2e" stroke="#06b6d4" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="22">🌐</text>
+        <text x="0" y="40" text-anchor="middle" fill="#06b6d4" font-size="9" font-weight="700" font-family="Segoe UI">INTERNET</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">ISP / 4G/5G</text>
+      </g>
+
+      <g transform="translate(230,45)">
+        <rect x="-44" y="-5" width="88" height="66" rx="8" fill="#0d1b2e" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">⚖️</text>
+        <text x="0" y="40" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="700" font-family="Segoe UI">AWS ALB</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Load Balancer</text>
+      </g>
+
+      <g transform="translate(400,45)">
+        <rect x="-44" y="-5" width="88" height="66" rx="8" fill="#0d1b2e" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">🔌</text>
+        <text x="0" y="40" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="700" font-family="Segoe UI">API Gateway</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">FastAPI / REST</text>
+      </g>
+
+      <g transform="translate(590,60)" filter="url(#glow-blue)">
+        <rect x="-55" y="-15" width="110" height="90" rx="10" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <text x="0" y="14" text-anchor="middle" font-size="24">🖥️</text>
+        <text x="0" y="34" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700" font-family="Segoe UI">GPU SERVER</text>
+        <text x="0" y="46" text-anchor="middle" fill="#3b82f6" font-size="8" font-family="Segoe UI">NVIDIA A100 40GB</text>
+        <text x="0" y="58" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">YOLOv8 · ResNet · LSTM</text>
+        <rect x="-50" y="62" width="100" height="6" rx="3" fill="#0a1628"/>
+        <rect x="-50" y="62" width="78" height="6" rx="3" fill="#3b82f6" opacity=".7"/>
+        <text x="0" y="74" text-anchor="middle" fill="#64748b" font-size="7" font-family="Segoe UI">GPU Util: 78%</text>
+      </g>
+
+      <g transform="translate(790,45)">
+        <rect x="-46" y="-5" width="92" height="66" rx="8" fill="#0d1b2e" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">🗄️</text>
+        <text x="0" y="40" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="700" font-family="Segoe UI">Data Lake</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">AWS S3 / 120TB</text>
+      </g>
+
+      <g transform="translate(970,45)">
+        <rect x="-46" y="-5" width="92" height="66" rx="8" fill="#0d1b2e" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">🧠</text>
+        <text x="0" y="40" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="700" font-family="Segoe UI">MLflow</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Model Registry</text>
+      </g>
+
+      <g transform="translate(1130,45)">
+        <rect x="-38" y="-5" width="76" height="66" rx="8" fill="#0d1b2e" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">📊</text>
+        <text x="0" y="40" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700" font-family="Segoe UI">Grafana</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Observability</text>
+      </g>
+
+      <!-- DATABASE ROW -->
+      <g transform="translate(200,185)">
+        <rect x="-46" y="-5" width="92" height="66" rx="8" fill="#0d1b2e" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">🐘</text>
+        <text x="0" y="40" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="700" font-family="Segoe UI">PostgreSQL</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">RDS · Multi-AZ</text>
+      </g>
+
+      <g transform="translate(370,185)">
+        <rect x="-42" y="-5" width="84" height="66" rx="8" fill="#0d1b2e" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">⚡</text>
+        <text x="0" y="40" text-anchor="middle" fill="#ef4444" font-size="9" font-weight="700" font-family="Segoe UI">Redis</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Cache / Sessions</text>
+      </g>
+
+      <g transform="translate(545,185)">
+        <rect x="-42" y="-5" width="84" height="66" rx="8" fill="#0d1b2e" stroke="#06b6d4" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">📨</text>
+        <text x="0" y="40" text-anchor="middle" fill="#06b6d4" font-size="9" font-weight="700" font-family="Segoe UI">Apache Kafka</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Event Streaming</text>
+      </g>
+
+      <g transform="translate(715,185)">
+        <rect x="-46" y="-5" width="92" height="66" rx="8" fill="#0d1b2e" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">📈</text>
+        <text x="0" y="40" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700" font-family="Segoe UI">TimescaleDB</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Séries Temporais</text>
+      </g>
+
+      <g transform="translate(890,185)">
+        <rect x="-46" y="-5" width="92" height="66" rx="8" fill="#0d1b2e" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="0" y="23" text-anchor="middle" font-size="20">🤖</text>
+        <text x="0" y="40" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="700" font-family="Segoe UI">SageMaker</text>
+        <text x="0" y="52" text-anchor="middle" fill="#475569" font-size="8" font-family="Segoe UI">Training Pipeline</text>
+      </g>
+
+      <!-- EDGE NODES -->
+      <g transform="translate(180,400)" filter="url(#glow-orange)">
+        <rect x="-60" y="-15" width="120" height="95" rx="10" fill="#2d1b00" stroke="#f59e0b" stroke-width="2"/>
+        <text x="0" y="14" text-anchor="middle" font-size="24">🖥️</text>
+        <text x="0" y="32" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700" font-family="Segoe UI">EDGE SERVER</text>
+        <text x="0" y="44" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="Segoe UI">NVIDIA Jetson AGX</text>
+        <text x="0" y="56" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Pré-inferência local</text>
+        <rect x="-50" y="62" width="100" height="5" rx="2" fill="#1a0f00"/>
+        <rect x="-50" y="62" width="65" height="5" rx="2" fill="#f59e0b" opacity=".7"/>
+        <text x="0" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="Segoe UI">CPU: 65% · RAM: 14/32GB</text>
+      </g>
+
+      <g transform="translate(420,385)">
+        <rect x="-50" y="-5" width="100" height="80" rx="8" fill="#2d1b00" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">📡</text>
+        <text x="0" y="38" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700" font-family="Segoe UI">4G/5G GATEWAY</text>
+        <text x="0" y="50" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="Segoe UI">Sierra Wireless</text>
+        <text x="0" y="62" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">100 Mbps uplink</text>
+        <text x="0" y="74" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● Conectado</text>
+      </g>
+
+      <g transform="translate(600,385)">
+        <rect x="-50" y="-5" width="100" height="80" rx="8" fill="#2d1b00" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">📶</text>
+        <text x="0" y="38" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700" font-family="Segoe UI">LoRaWAN GW</text>
+        <text x="0" y="50" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="Segoe UI">RAK7268 · 8 ch</text>
+        <text x="0" y="62" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Raio: 15 km</text>
+        <text x="0" y="74" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● 24 sensores</text>
+      </g>
+
+      <g transform="translate(790,385)">
+        <rect x="-46" y="-5" width="92" height="80" rx="8" fill="#2d1b00" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">💾</text>
+        <text x="0" y="38" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700" font-family="Segoe UI">NAS / Buffer</text>
+        <text x="0" y="50" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="Segoe UI">Synology DS923+</text>
+        <text x="0" y="62" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">48TB RAID-5</text>
+        <text x="0" y="74" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● 31TB usados</text>
+      </g>
+
+      <g transform="translate(990,395)">
+        <rect x="-50" y="-5" width="100" height="70" rx="8" fill="#2d1b00" stroke="#eab308" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">☀️</text>
+        <text x="0" y="38" text-anchor="middle" fill="#eab308" font-size="9" font-weight="700" font-family="Segoe UI">Solar + UPS</text>
+        <text x="0" y="50" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">6kW · 20kWh bat.</text>
+        <text x="0" y="62" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● 98% uptime</text>
+      </g>
+
+      <g transform="translate(1130,400)">
+        <rect x="-46" y="-5" width="92" height="70" rx="8" fill="#2d1b00" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🔀</text>
+        <text x="0" y="38" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700" font-family="Segoe UI">Switch L3</text>
+        <text x="0" y="50" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="Segoe UI">Cisco SG350</text>
+        <text x="0" y="62" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">24p · 1GbE</text>
+      </g>
+
+      <!-- FIELD NODES -->
+      <g transform="translate(90,625)" filter="url(#glow-green2)">
+        <rect x="-44" y="-5" width="88" height="80" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🚁</text>
+        <text x="0" y="37" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700" font-family="Segoe UI">DRONE-01</text>
+        <text x="0" y="49" text-anchor="middle" fill="#22c55e" font-size="8" font-family="Segoe UI">DJI Agras T40</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Cam 20MP + MX</text>
+        <text x="0" y="73" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● Em voo</text>
+      </g>
+
+      <g transform="translate(240,625)" filter="url(#glow-green2)">
+        <rect x="-44" y="-5" width="88" height="80" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🚁</text>
+        <text x="0" y="37" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700" font-family="Segoe UI">DRONE-02</text>
+        <text x="0" y="49" text-anchor="middle" fill="#22c55e" font-size="8" font-family="Segoe UI">DJI Agras T40</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Cam 20MP + MX</text>
+        <text x="0" y="73" text-anchor="middle" fill="#f59e0b" font-size="7.5" font-family="Segoe UI">⚠ Manutenção</text>
+      </g>
+
+      <g transform="translate(410,615)">
+        <rect x="-44" y="-5" width="88" height="80" rx="8" fill="#052e16" stroke="#06b6d4" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🛰</text>
+        <text x="0" y="37" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="700" font-family="Segoe UI">SATÉLITE</text>
+        <text x="0" y="49" text-anchor="middle" fill="#06b6d4" font-size="8" font-family="Segoe UI">Sentinel-2 / Planet</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Res. 10m · 5 dias</text>
+        <text x="0" y="73" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● Ativo</text>
+      </g>
+
+      <g transform="translate(580,620)">
+        <rect x="-50" y="-5" width="100" height="80" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🌡️</text>
+        <text x="0" y="37" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700" font-family="Segoe UI">SENSORES IoT</text>
+        <text x="0" y="49" text-anchor="middle" fill="#22c55e" font-size="8" font-family="Segoe UI">24x LoRa WAN</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Temp · Umid · pH</text>
+        <text x="0" y="73" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● 5min interval</text>
+      </g>
+
+      <g transform="translate(760,620)">
+        <rect x="-46" y="-5" width="92" height="80" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">🌤️</text>
+        <text x="0" y="37" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700" font-family="Segoe UI">EST. METEO</text>
+        <text x="0" y="49" text-anchor="middle" fill="#22c55e" font-size="8" font-family="Segoe UI">Davis Vantage</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">Vento · Chuva · UV</text>
+        <text x="0" y="73" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● Tempo real</text>
+      </g>
+
+      <g transform="translate(930,620)">
+        <rect x="-46" y="-5" width="92" height="80" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">📷</text>
+        <text x="0" y="37" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700" font-family="Segoe UI">CAM SOLO</text>
+        <text x="0" y="49" text-anchor="middle" fill="#22c55e" font-size="8" font-family="Segoe UI">Multispectral 4K</text>
+        <text x="0" y="61" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">NDVI em tempo real</text>
+        <text x="0" y="73" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">● 4 unidades</text>
+      </g>
+
+      <!-- USER ACCESS -->
+      <g transform="translate(1100,185)">
+        <rect x="-50" y="-5" width="100" height="80" rx="8" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="0" y="20" text-anchor="middle" font-size="22">👨‍💻</text>
+        <text x="0" y="38" text-anchor="middle" fill="#d8b4fe" font-size="9" font-weight="700" font-family="Segoe UI">USUÁRIO</text>
+        <text x="0" y="50" text-anchor="middle" fill="#a855f7" font-size="8" font-family="Segoe UI">Dashboard Web</text>
+        <text x="0" y="62" text-anchor="middle" fill="#475569" font-size="7.5" font-family="Segoe UI">React · Mobile</text>
+        <text x="0" y="74" text-anchor="middle" fill="#22c55e" font-size="7.5" font-family="Segoe UI">HTTPS / JWT</text>
+      </g>
+
+      <!-- CONNECTIONS -->
+      <line x1="120" y1="75" x2="184" y2="75" stroke="#06b6d4" stroke-width="2" marker-end="url(#arr-cyan)"/>
+      <text x="152" y="68" text-anchor="middle" fill="#06b6d4" font-size="7.5" font-family="Segoe UI">HTTPS</text>
+
+      <line x1="277" y1="75" x2="354" y2="75" stroke="#3b82f6" stroke-width="2" marker-end="url(#arr-blue)"/>
+      <text x="315" y="68" text-anchor="middle" fill="#3b82f6" font-size="7.5" font-family="Segoe UI">REST</text>
+
+      <line x1="447" y1="75" x2="532" y2="75" stroke="#3b82f6" stroke-width="2" marker-end="url(#arr-blue)"/>
+      <text x="489" y="68" text-anchor="middle" fill="#3b82f6" font-size="7.5" font-family="Segoe UI">gRPC</text>
+
+      <line x1="650" y1="75" x2="742" y2="75" stroke="#a855f7" stroke-width="2" marker-end="url(#arr-purple)"/>
+      <text x="696" y="68" text-anchor="middle" fill="#a855f7" font-size="7.5" font-family="Segoe UI">S3 API</text>
+
+      <line x1="840" y1="75" x2="922" y2="75" stroke="#a855f7" stroke-width="2" marker-end="url(#arr-purple)"/>
+      <line x1="1020" y1="75" x2="1089" y2="75" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+
+      <line x1="400" y1="109" x2="400" y2="155" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+      <path d="M 400 109 L 370 180" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-cyan)" fill="none"/>
+      <line x1="590" y1="135" x2="715" y2="180" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-green)" fill="none"/>
+      <line x1="590" y1="135" x2="545" y2="180" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-cyan)"/>
+      <path d="M 790 109 L 890 180" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-purple)" fill="none"/>
+      <path d="M 1100 180 C 1100 120 300 120 120 100" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arr-purple)" fill="none"/>
+      <text x="600" y="125" text-anchor="middle" fill="#a855f7" font-size="7.5" font-family="Segoe UI">HTTPS / WebSocket</text>
+
+      <!-- CLOUD → EDGE -->
+      <line x1="180" y1="295" x2="180" y2="380" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-orange)"/>
+      <text x="205" y="338" fill="#f59e0b" font-size="8" font-family="Segoe UI">MQTT/TLS</text>
+      <line x1="420" y1="295" x2="420" y2="378" stroke="#06b6d4" stroke-width="2" marker-end="url(#arr-cyan)"/>
+      <text x="447" y="337" fill="#06b6d4" font-size="8" font-family="Segoe UI">4G/LTE</text>
+
+      <!-- Edge horizontal -->
+      <line x1="243" y1="420" x2="368" y2="410" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+      <text x="305" y="405" fill="#f59e0b" font-size="7.5" font-family="Segoe UI">Ethernet</text>
+      <line x1="472" y1="420" x2="548" y2="420" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+      <text x="510" y="412" fill="#f59e0b" font-size="7.5" font-family="Segoe UI">LAN</text>
+      <line x1="652" y1="420" x2="742" y2="420" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+      <text x="697" y="412" fill="#f59e0b" font-size="7.5" font-family="Segoe UI">1GbE</text>
+      <line x1="840" y1="430" x2="910" y2="430" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="1042" y1="430" x2="1082" y2="430" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+
+      <!-- Solar power -->
+      <path d="M 990 390 C 990 350 180 350 180 380" stroke="#eab308" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+      <text x="580" y="344" fill="#eab308" font-size="7.5" font-family="Segoe UI">⚡ Energia Solar</text>
+
+      <!-- FIELD → EDGE -->
+      <line x1="90" y1="618" x2="150" y2="468" stroke="#22c55e" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="95" y="545" fill="#22c55e" font-size="7.5" font-family="Segoe UI" transform="rotate(-60, 95, 545)">WiFi 5GHz</text>
+      <line x1="240" y1="618" x2="210" y2="468" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <path d="M 410 612 C 410 500 590 400 590 295" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-cyan)" fill="none"/>
+      <text x="462" y="490" fill="#06b6d4" font-size="8" font-family="Segoe UI" transform="rotate(-65, 462, 490)">API SAT</text>
+      <line x1="580" y1="613" x2="600" y2="467" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="612" y="540" fill="#22c55e" font-size="7.5" font-family="Segoe UI">LoRa</text>
+      <line x1="760" y1="613" x2="640" y2="465" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <line x1="930" y1="613" x2="840" y2="467" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <line x1="1130" y1="468" x2="1130" y2="538" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+      <text x="1142" y="503" fill="#f59e0b" font-size="7.5" font-family="Segoe UI">PoE</text>
+
+      <!-- VPN box -->
+      <rect x="440" y="250" width="130" height="46" rx="6" fill="rgba(6,182,212,.08)" stroke="rgba(6,182,212,.3)" stroke-width="1"/>
+      <text x="505" y="268" text-anchor="middle" fill="#67e8f9" font-size="8.5" font-weight="700" font-family="Segoe UI">🔒 VPN / TLS 1.3</text>
+      <text x="505" y="282" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Segoe UI">Criptografia ponta a ponta</text>
+      <text x="505" y="294" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Segoe UI">Uplink: 100 Mbps</text>
+
+      <!-- Legend -->
+      <rect x="820" y="498" width="220" height="92" rx="6" fill="rgba(10,15,30,.85)" stroke="#1e3a5f" stroke-width="1"/>
+      <text x="835" y="516" fill="#94a3b8" font-size="8.5" font-weight="700" font-family="Segoe UI">LEGENDA DE CONEXÕES</text>
+      <line x1="835" y1="527" x2="865" y2="527" stroke="#3b82f6" stroke-width="2"/><text x="872" y="531" fill="#94a3b8" font-size="8" font-family="Segoe UI">Dados REST/gRPC (Cloud)</text>
+      <line x1="835" y1="541" x2="865" y2="541" stroke="#22c55e" stroke-width="2"/><text x="872" y="545" fill="#94a3b8" font-size="8" font-family="Segoe UI">Telemetria campo</text>
+      <line x1="835" y1="555" x2="865" y2="555" stroke="#f59e0b" stroke-width="2"/><text x="872" y="559" fill="#94a3b8" font-size="8" font-family="Segoe UI">Rede local (Edge)</text>
+      <line x1="835" y1="569" x2="865" y2="569" stroke="#06b6d4" stroke-width="2"/><text x="872" y="573" fill="#94a3b8" font-size="8" font-family="Segoe UI">Satélite / 4G Internet</text>
+      <line x1="835" y1="582" x2="865" y2="582" stroke="#eab308" stroke-width="1.5" stroke-dasharray="5,3"/><text x="872" y="586" fill="#94a3b8" font-size="8" font-family="Segoe UI">Energia solar</text>
+    </svg>
+  </div>
+
+  <!-- Connection Legend -->
+  <div class="legend-grid">
+    <div class="lg-item"><div class="legend-line" style="background:#3b82f6;height:3px"></div>Cloud Layer (AWS sa-east-1)</div>
+    <div class="lg-item"><div class="legend-line" style="background:#f59e0b;height:3px"></div>Edge Layer (On-Premise)</div>
+    <div class="lg-item"><div class="legend-line" style="background:#22c55e;height:3px"></div>Field Devices (Drones/Sensores)</div>
+    <div class="lg-item"><div class="legend-line" style="background:#06b6d4;height:3px"></div>Conectividade 4G/Satélite</div>
+    <div class="lg-item"><div class="legend-line dashed" style="color:#a855f7;height:3px"></div>Acesso de Usuário (HTTPS)</div>
+    <div class="lg-item"><div class="legend-line dashed" style="color:#eab308;height:2px"></div>Alimentação Solar</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: ESPECIFICAÇÕES & PROTOCOLOS -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-specs">
+<div class="hw-section">
+
+  <div class="hw-title">Especificações dos Equipamentos</div>
+  <div class="specs-grid">
+    <div class="spec-card cloud">
+      <div class="spec-title"><span class="spec-icon">☁️</span> Servidores Cloud (AWS)</div>
+      <div class="spec-row"><span class="spec-key">Instância GPU</span><span class="spec-val">p3.8xlarge<span class="chip chip-b">×2</span></span></div>
+      <div class="spec-row"><span class="spec-key">GPU</span><span class="spec-val">NVIDIA Tesla V100 32GB</span></div>
+      <div class="spec-row"><span class="spec-key">vCPU / RAM</span><span class="spec-val">32 vCPUs / 244 GB</span></div>
+      <div class="spec-row"><span class="spec-key">Armazenamento</span><span class="spec-val">S3 120 TB + EBS 10TB</span></div>
+      <div class="spec-row"><span class="spec-key">Banco de dados</span><span class="spec-val">RDS PostgreSQL + TimescaleDB</span></div>
+      <div class="spec-row"><span class="spec-key">Cache</span><span class="spec-val">ElastiCache Redis 64GB</span></div>
+      <div class="spec-row"><span class="spec-key">Mensageria</span><span class="spec-val">MSK Kafka 3-brokers</span></div>
+      <div class="spec-row"><span class="spec-key">Custo mensal</span><span class="spec-val" style="color:var(--blue)">~R$ 28.400</span></div>
+    </div>
+
+    <div class="spec-card edge">
+      <div class="spec-title"><span class="spec-icon">🖥️</span> Edge Computing (Campo)</div>
+      <div class="spec-row"><span class="spec-key">Modelo</span><span class="spec-val">NVIDIA Jetson AGX Orin</span></div>
+      <div class="spec-row"><span class="spec-key">CPU</span><span class="spec-val">12-core ARM Cortex-A78AE</span></div>
+      <div class="spec-row"><span class="spec-key">GPU</span><span class="spec-val">2048 CUDA cores Ampere</span></div>
+      <div class="spec-row"><span class="spec-key">RAM / Storage</span><span class="spec-val">32 GB LPDDR5 / 64 GB eMMC</span></div>
+      <div class="spec-row"><span class="spec-key">Performance</span><span class="spec-val">275 TOPS</span></div>
+      <div class="spec-row"><span class="spec-key">Conectividade</span><span class="spec-val">GbE · WiFi6 · BT5</span></div>
+      <div class="spec-row"><span class="spec-key">Gateway 4G</span><span class="spec-val">Sierra Wireless RV55</span></div>
+      <div class="spec-row"><span class="spec-key">NAS</span><span class="spec-val">Synology DS923+ 48TB</span></div>
+    </div>
+
+    <div class="spec-card field">
+      <div class="spec-title"><span class="spec-icon">🚁</span> Dispositivos de Campo</div>
+      <div class="spec-row"><span class="spec-key">Drones</span><span class="spec-val">DJI Agras T40<span class="chip chip-g">×3</span></span></div>
+      <div class="spec-row"><span class="spec-key">Câmera</span><span class="spec-val">20 MP + Multispectral MicaSense</span></div>
+      <div class="spec-row"><span class="spec-key">Autonomia</span><span class="spec-val">47 min · cobertura 40 ha/voo</span></div>
+      <div class="spec-row"><span class="spec-key">Satélite</span><span class="spec-val">Sentinel-2 + Planet SkySat</span></div>
+      <div class="spec-row"><span class="spec-key">Sensores IoT</span><span class="spec-val">24× LoRaWAN (solo/clima)</span></div>
+      <div class="spec-row"><span class="spec-key">Protocolo IoT</span><span class="spec-val">LoRa 915 MHz · RAK7268</span></div>
+      <div class="spec-row"><span class="spec-key">Meteo</span><span class="spec-val">Davis Vantage Pro 2+</span></div>
+      <div class="spec-row"><span class="spec-key">Energia</span><span class="spec-val">Solar 6kW + Bateria 20kWh</span></div>
+    </div>
+  </div>
+
+  <div class="hw-title">Protocolos e Interfaces de Comunicação</div>
+  <div class="proto-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Protocolo</th>
+          <th>Camada</th>
+          <th>Uso</th>
+          <th>Banda / Alcance</th>
+          <th>Segurança</th>
+          <th>Latência</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pdot" style="background:#3b82f6"></span>HTTPS / REST</td>
+          <td>Cloud ↔ Usuário</td>
+          <td>Dashboard web, API pública</td>
+          <td>100+ Mbps</td>
+          <td>TLS 1.3 · JWT</td>
+          <td>&lt;200ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#06b6d4"></span>gRPC</td>
+          <td>Serviços Cloud</td>
+          <td>Comunicação interna micro-serviços</td>
+          <td>10 Gbps (VPC)</td>
+          <td>mTLS</td>
+          <td>&lt;5ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#06b6d4"></span>MQTT / TLS</td>
+          <td>Edge → Cloud</td>
+          <td>Telemetria em tempo real</td>
+          <td>100 Mbps (4G)</td>
+          <td>TLS 1.3 · Cert.</td>
+          <td>&lt;50ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#22c55e"></span>LoRaWAN</td>
+          <td>Campo → Edge</td>
+          <td>Sensores de solo e clima</td>
+          <td>250 bps–50kbps · 15km</td>
+          <td>AES-128</td>
+          <td>&lt;2s</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#22c55e"></span>WiFi 5GHz 802.11ac</td>
+          <td>Drone → Edge</td>
+          <td>Download de imagens pós-voo</td>
+          <td>866 Mbps · 300m</td>
+          <td>WPA3</td>
+          <td>&lt;10ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#f59e0b"></span>Gigabit Ethernet</td>
+          <td>Edge (LAN)</td>
+          <td>NAS · Switch · Jetson</td>
+          <td>1 Gbps</td>
+          <td>VLAN segmentada</td>
+          <td>&lt;1ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#a855f7"></span>Apache Kafka</td>
+          <td>Cloud (interno)</td>
+          <td>Streaming de eventos de análise</td>
+          <td>Ilimitado (broker)</td>
+          <td>SASL/SSL</td>
+          <td>&lt;10ms</td>
+        </tr>
+        <tr>
+          <td><span class="pdot" style="background:#06b6d4"></span>API Satélite</td>
+          <td>Satélite → Cloud</td>
+          <td>Imagens multiespectrais</td>
+          <td>Banda larga · 5 dias</td>
+          <td>OAuth 2.0</td>
+          <td>Batch (24h)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  AgroMind AI &copy; 2026 &nbsp;·&nbsp; <span>Powered by Machine Learning</span> &nbsp;·&nbsp;
+  Modelos: YOLOv8 · ResNet-50 · LSTM · Random Forest &nbsp;·&nbsp;
+  Dados atualizados: 09/04/2026 09:45 &nbsp;·&nbsp; v2.4.1<br>
+  <span style="color:#94a3b8">Tecnologia da Informação em Projetos de IA</span> &nbsp;·&nbsp;
+  Aluno: Idarlan Rogério Dias Magalhães &nbsp;·&nbsp; Instrutor: Vinicius Guiara
+</footer>
+
+<script>
+// TAB SWITCHING
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+
+  // Re-draw charts when switching to dashboard tab (canvas needs visible parent)
+  if (tab === 'dashboard') {
+    setTimeout(() => { drawBarChart(); drawLineChart(); }, 100);
+  }
+}
+
+// BAR CHART
+function drawBarChart() {
+  const c = document.getElementById('bar-chart');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const ctx = c.getContext('2d');
+  c.width = c.parentElement.clientWidth - 40;
+  c.height = 220;
+  const data = [61.2, 57.8, 49.1, 63.4, 59.0, 55.3, 42.8, 62.1];
+  const labels = ['T-01','T-02','T-03','T-04','T-05','T-06','T-07','T-08'];
+  const colors = ['#22c55e','#22c55e','#f59e0b','#22c55e','#22c55e','#22c55e','#ef4444','#22c55e'];
+  const W = c.width, H = c.height;
+  const pad = {l:40,r:10,t:20,b:40};
+  const chartW = W - pad.l - pad.r;
+  const chartH = H - pad.t - pad.b;
+  const max = 70, min = 35;
+  const bw = chartW / data.length * 0.6;
+  const gap = chartW / data.length;
+
+  let prog = 0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(51,65,85,0.5)'; ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){
+      const y = pad.t + chartH - (i/5)*chartH;
+      ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+      ctx.fillStyle='#64748b'; ctx.font='10px Segoe UI'; ctx.textAlign='right';
+      ctx.fillText((min+(max-min)*i/5).toFixed(0), pad.l-6, y+4);
+    }
+    data.forEach((v,i)=>{
+      const x = pad.l + i*gap + gap*0.2;
+      const h = ((v-min)/(max-min)) * chartH * Math.min(prog,1);
+      const y = pad.t + chartH - h;
+      const grad = ctx.createLinearGradient(0, y, 0, pad.t+chartH);
+      grad.addColorStop(0, colors[i]);
+      grad.addColorStop(1, colors[i]+'44');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, bw, h, [4,4,0,0]);
+      ctx.fill();
+      ctx.fillStyle = colors[i];
+      ctx.font = 'bold 10px Segoe UI'; ctx.textAlign='center';
+      if(prog>=1) ctx.fillText(v.toFixed(1), x+bw/2, y-6);
+      ctx.fillStyle = '#94a3b8'; ctx.font='10px Segoe UI';
+      ctx.fillText(labels[i], x+bw/2, H-pad.b+16);
+    });
+    if(prog < 1){ prog += 0.04; requestAnimationFrame(draw); }
+  }
+  draw();
+}
+
+// LINE CHART
+function drawLineChart() {
+  const c = document.getElementById('line-chart');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const ctx = c.getContext('2d');
+  c.width = c.parentElement.clientWidth - 40;
+  c.height = 220;
+  const months = ['Out/24','Nov/24','Dez/24','Jan/25','Fev/25','Mar/25'];
+  const datasets = [
+    {label:'T-07 (crítico)', color:'#ef4444', data:[0.72,0.70,0.65,0.58,0.49,0.41]},
+    {label:'T-01 (ref.)',     color:'#22c55e', data:[0.75,0.78,0.80,0.82,0.79,0.77]},
+    {label:'Média fazenda',  color:'#3b82f6', data:[0.73,0.74,0.72,0.70,0.68,0.65]},
+  ];
+  const W = c.width, H = c.height;
+  const pad = {l:44,r:10,t:20,b:40};
+  const chartW = W-pad.l-pad.r, chartH = H-pad.t-pad.b;
+  const xStep = chartW/(months.length-1);
+  const min=0.35, max=0.90;
+  const toY = v => pad.t + chartH - ((v-min)/(max-min))*chartH;
+  const toX = i => pad.l + i*xStep;
+
+  let prog=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(51,65,85,0.5)'; ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){
+      const v = min+(max-min)*i/5;
+      const y = toY(v);
+      ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+      ctx.fillStyle='#64748b'; ctx.font='10px Segoe UI'; ctx.textAlign='right';
+      ctx.fillText(v.toFixed(2), pad.l-5, y+4);
+    }
+    months.forEach((m,i)=>{
+      ctx.fillStyle='#64748b'; ctx.font='9px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText(m, toX(i), H-pad.b+16);
+    });
+
+    const p = Math.min(prog,1);
+    const pts = Math.max(1, Math.floor(p*(months.length-1)*20));
+
+    datasets.forEach(ds=>{
+      ctx.strokeStyle = ds.color; ctx.lineWidth=2.5; ctx.setLineDash([]);
+      ctx.shadowColor = ds.color; ctx.shadowBlur = 6;
+      ctx.beginPath();
+      let started=false;
+      for(let seg=0;seg<months.length-1;seg++){
+        const steps = 20;
+        const maxStep = Math.min(steps, pts - seg*steps);
+        if(maxStep<=0) break;
+        for(let s=0;s<=maxStep;s++){
+          const t=s/steps;
+          const vi = ds.data[seg]*(1-t)+ds.data[seg+1]*t;
+          const xi = toX(seg)+xStep*t;
+          const yi = toY(vi);
+          if(!started){ctx.moveTo(xi,yi);started=true;}else{ctx.lineTo(xi,yi);}
+        }
+      }
+      ctx.stroke();
+      ctx.shadowBlur=0;
+
+      ds.data.forEach((v,i)=>{
+        if(i*20 > pts) return;
+        ctx.beginPath();
+        ctx.arc(toX(i),toY(v),4,0,Math.PI*2);
+        ctx.fillStyle=ds.color; ctx.fill();
+        ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.5; ctx.stroke();
+      });
+    });
+
+    datasets.forEach((ds,i)=>{
+      const lx = pad.l + i*(chartW/3);
+      ctx.fillStyle=ds.color; ctx.fillRect(lx, 6, 16, 3);
+      ctx.fillStyle='#94a3b8'; ctx.font='9px Segoe UI'; ctx.textAlign='left';
+      ctx.fillText(ds.label, lx+20, 12);
+    });
+
+    if(prog<1){prog+=0.05;requestAnimationFrame(draw);}
+  }
+  draw();
+}
+
+// Init charts on load
+drawBarChart();
+drawLineChart();
+</script>
+</body>
+</html>
